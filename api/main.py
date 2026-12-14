@@ -22,7 +22,7 @@ from .contracts import (
     Report,
     Start,
 )
-from .db import engine, proxy, secret
+from .db import engine, ensure_schema, proxy, secret
 from .host import Duel, FixtureHost
 from .mathlab import SKILLS, Config
 from .schema1 import guests, now, players, uid
@@ -66,10 +66,10 @@ async def boundary(r: Request, call_next):
         if limits.get("minute") != minute:
             limits.clear()
             limits["minute"] = minute
-        for key, cap in [
-            ("ip" + r.headers.get("x-lab-ip", "local"), 900),
-            ("guest" + digest(r.headers.get("x-token", "")), 360),
-        ]:
+        buckets = [("ip" + r.headers.get("x-lab-ip", "local"), 900)]
+        if token := r.headers.get("x-token", ""):
+            buckets.append(("guest" + digest(token), 360))
+        for key, cap in buckets:
             limits[key] = limits.get(key, 0) + 1
             if limits[key] > cap:
                 return error(r, 429, "Retry next minute")
@@ -102,6 +102,7 @@ def health():
 @app.get("/ready")
 def ready():
     try:
+        ensure_schema()
         with engine.connect() as c:
             if c.scalar(text("select version_num from alembic_version")) == "lab1":
                 return health()
@@ -112,6 +113,7 @@ def ready():
 
 @app.post("/v1/guests")
 def create():
+    ensure_schema()
     token = secrets.token_urlsafe(32)
     with engine.begin() as c:
         c.execute(
@@ -133,6 +135,7 @@ def create():
 
 
 def guest(r: Request):
+    ensure_schema()
     with engine.begin() as c:
         p = (
             c.execute(

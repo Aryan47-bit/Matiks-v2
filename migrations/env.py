@@ -2,7 +2,14 @@ from alembic import context
 
 from api.db import engine, meta
 
-with engine.connect() as connection:
-    context.configure(connection=connection, target_metadata=meta)
+if context.is_offline_mode():
+    context.configure(
+        dialect_name="postgresql", target_metadata=meta, literal_binds=True
+    )
     with context.begin_transaction():
         context.run_migrations()
+else:
+    with engine.connect() as connection:
+        context.configure(connection=connection, target_metadata=meta)
+        with context.begin_transaction():
+            context.run_migrations()

@@ -109,25 +109,45 @@ export async function request<T>(
 ): Promise<T> {
   const r = await fetch("/api/lab/" + path, {
     method,
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
     headers: { "Content-Type": "application/json" },
     cache: "no-store",
   });
-  const data = await r.json();
-  if (!r.ok) throw new Failure(r.status, data.message || "Retry request");
+  const text = await r.text();
+  let data: unknown = {};
+  if (text) {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      throw new Failure(
+        r.status || 502,
+        "Lab is temporarily unavailable. Retry shortly.",
+      );
+    }
+  }
+  if (!r.ok) {
+    const msg =
+      data && typeof data === "object" && "message" in data
+        ? String((data as { message?: unknown }).message || "Retry request")
+        : "Retry request";
+    throw new Failure(r.status, msg);
+  }
   return z
     .union([z.record(z.string(), z.unknown()), z.array(z.unknown())])
     .parse(data) as T;
 }
 let boot: Promise<{ id: string; preferences: Partial<Pref> }> | undefined;
 export function guest() {
-  return (boot ??= request<{ id: string; preferences: Partial<Pref> }>(
-    "me",
-  ).catch(async (e) => {
-    if (e.code !== 401) throw e;
-    await request("guests", {});
-    return request<{ id: string; preferences: Partial<Pref> }>("me");
-  }));
+  return (boot ??= request<{ id: string; preferences: Partial<Pref> }>("me")
+    .catch(async (e) => {
+      if (!(e instanceof Failure) || e.code !== 401) throw e;
+      await request("guests", {});
+      return request<{ id: string; preferences: Partial<Pref> }>("me");
+    })
+    .catch((e) => {
+      boot = undefined;
+      throw e;
+    }));
 }
 export function download(o: unknown, name: string) {
   const a = document.createElement("a");

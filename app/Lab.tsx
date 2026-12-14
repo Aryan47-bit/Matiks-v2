@@ -21,6 +21,7 @@ import { motion, MotionConfig } from "motion/react";
 import {
   request,
   guest,
+  Failure,
   names,
   skills,
   Entry,
@@ -63,12 +64,18 @@ export default function Lab() {
 }
 function Shell() {
   const path = usePathname();
-  const user = useQuery({ queryKey: ["guest"], queryFn: guest });
+  const user = useQuery({
+    queryKey: ["guest"],
+    queryFn: guest,
+    retry: (count, error) =>
+      count < 2 && (!(error instanceof Failure) || error.code >= 500),
+    retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 3000),
+  });
   if (user.error)
     return (
       <main>
         Connection lost.{" "}
-        <button onClick={() => location.reload()}>Reconnect</button>
+        <button onClick={() => void user.refetch()}>Reconnect</button>
       </main>
     );
   if (!user.data)

@@ -26,13 +26,20 @@ export default function Play({
     set((old) => (old && old.version > v.version ? old : v));
   }
   async function refresh() {
-    try {
-      const latest = await request<State>(url);
-      accept(latest);
-      if (latest.phase !== "answer") write([]);
-      error("");
-    } catch {
-      error("Could not reconnect.");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const latest = await request<State>(url);
+        accept(latest);
+        if (latest.phase !== "answer") write([]);
+        error("");
+        return;
+      } catch (e) {
+        if (attempt === 0 && (!(e instanceof Failure) || e.code >= 500)) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+        error("Could not reconnect.");
+      }
     }
   }
   const sync = useEffectEvent(() => refresh());
