@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "event_id": "example-01",
+  "type": "duel.completed",
+  "source": "fixture_host",
+  "subject_ref": "guest-example",
+  "duel_id": "round-01",
+  "game_kind": "math_duel",
+  "completed_at": "2026-12-14T08:00:00Z",
+  "summary": {
+    "answered": 12,
+    "correct": 8
+  },
+  "observations": [
+    {
+      "item_ref": "a",
+      "skill": "division",
+      "difficulty_level": 2,
+      "correct": false,
+      "elapsed_ms": 4200,
+      "hints_used": 0
+    },
+    {
+      "item_ref": "b",
+      "skill": "addition",
+      "difficulty_level": 2,
+      "correct": true,
+      "elapsed_ms": null,
+      "hints_used": 0
+    }
+  ],
+  "coverage": {
+    "observations_complete": false
+  }
+}

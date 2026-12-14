@@ -1,0 +1,174 @@
+{
+  "$defs": {
+    "Config": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "default": 1,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "family": {
+          "default": "mixed",
+          "enum": [
+            "mixed",
+            "arithmetic",
+            "geometric",
+            "quadratic",
+            "alternating"
+          ],
+          "title": "Family",
+          "type": "string"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "maximum": 999,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "level": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "low": {
+          "default": 1,
+          "maximum": 99,
+          "minimum": 0,
+          "title": "Low",
+          "type": "integer"
+        },
+        "ops": {
+          "default": "+-*/",
+          "pattern": "^[+*/-]{1,4}$",
+          "title": "Ops",
+          "type": "string"
+        },
+        "seed": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Seed",
+          "type": "string"
+        },
+        "signed": {
+          "default": false,
+          "title": "Signed",
+          "type": "boolean"
+        },
+        "template": {
+          "default": "arithmetic",
+          "enum": [
+            "arithmetic",
+            "target_expression",
+            "sequence"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 3,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens"
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "title": "Config",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "accepted_count": {
+      "title": "Accepted Count",
+      "type": "integer"
+    },
+    "attempted_count": {
+      "title": "Attempted Count",
+      "type": "integer"
+    },
+    "config": {
+      "$ref": "#/$defs/Config"
+    },
+    "elapsed_ms": {
+      "title": "Elapsed Ms",
+      "type": "number"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "items": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "reasons": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Reasons",
+      "type": "object"
+    },
+    "rejected_count": {
+      "title": "Rejected Count",
+      "type": "integer"
+    },
+    "requested_count": {
+      "title": "Requested Count",
+      "type": "integer"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "config",
+    "requested_count",
+    "accepted_count",
+    "attempted_count",
+    "rejected_count",
+    "reasons",
+    "status",
+    "items",
+    "elapsed_ms"
+  ],
+  "title": "BatchResult",
+  "type": "object"
+}

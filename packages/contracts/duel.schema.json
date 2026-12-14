@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "Coverage": {
+      "properties": {
+        "observations_complete": {
+          "title": "Observations Complete",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "observations_complete"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "Item": {
+      "properties": {
+        "correct": {
+          "title": "Correct",
+          "type": "boolean"
+        },
+        "difficulty_level": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Difficulty Level",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        },
+        "hints_used": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Hints Used",
+          "type": "integer"
+        },
+        "item_ref": {
+          "title": "Item Ref",
+          "type": "string"
+        },
+        "skill": {
+          "title": "Skill",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item_ref",
+        "skill",
+        "difficulty_level",
+        "correct"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "Summary": {
+      "properties": {
+        "answered": {
+          "maximum": 500,
+          "minimum": 0,
+          "title": "Answered",
+          "type": "integer"
+        },
+        "correct": {
+          "minimum": 0,
+          "title": "Correct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "answered",
+        "correct"
+      ],
+      "title": "Summary",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "duel_id": {
+      "title": "Duel Id",
+      "type": "string"
+    },
+    "event_id": {
+      "title": "Event Id",
+      "type": "string"
+    },
+    "game_kind": {
+      "const": "math_duel",
+      "title": "Game Kind",
+      "type": "string"
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Item"
+      },
+      "maxItems": 500,
+      "title": "Observations",
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "const": "fixture_host",
+      "title": "Source",
+      "type": "string"
+    },
+    "subject_ref": {
+      "title": "Subject Ref",
+      "type": "string"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "type": {
+      "const": "duel.completed",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "event_id",
+    "type",
+    "source",
+    "subject_ref",
+    "duel_id",
+    "game_kind",
+    "completed_at",
+    "summary",
+    "coverage"
+  ],
+  "title": "Duel",
+  "type": "object"
+}

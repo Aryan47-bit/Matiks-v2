@@ -1,0 +1,16 @@
+node_modules
+.next
+.venv
+.env*
+!.env.example
+*.db*
+*.log
+__pycache__
+.hypothesis
+.pytest_cache
+.ruff_cache
+.coverage
+test-results
+*.tsbuildinfo
+next-env.d.ts
+.pgdata

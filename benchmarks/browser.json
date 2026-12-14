@@ -1,0 +1,10 @@
+{
+  "time": "2026-12-14T09:05:14.770Z",
+  "browser": "160.0.8195.19",
+  "viewport": "390x844",
+  "simulation": "Local warm server, new context, 70ms latency, 1.5MB/s down, 0.375MB/s up, native CPU",
+  "diagnostic_navigation_to_keypad_ms": 1329,
+  "unthrottled_local_proxy_actions": 36,
+  "p95_ms": 24.900000005960464,
+  "median_ms": 19.099999994039536
+}

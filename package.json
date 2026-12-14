@@ -1,0 +1,43 @@
+{
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "scripts": {
+    "lint": "eslint app packages/host-bridge e2e",
+    "e2e": "playwright test",
+    "contracts": "python -m api.export_openapi && openapi-typescript packages/contracts/openapi.json -o packages/contracts/api.ts",
+    "benchmark": "python -m api.benchmark --template arithmetic --level 4 --count 10000 --seed lab --output benchmarks/arithmetic && python -m api.benchmark --template target_expression --level 3 --count 500 --seed lab --output benchmarks/expression && python -m api.benchmark --template sequence --level 3 --count 1000 --seed lab --output benchmarks/sequence",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "test": "vitest run",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@tanstack/react-query": "^5.108.7",
+    "autoprefixer": "^10.7.1",
+    "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
+    "next": "^16.5.1",
+    "postcss": "^8.5.35",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^3.4.19",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "jsdom": "^31.3.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,46 @@
+name: Lab
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci_only
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 4s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://postgres:ci_only@localhost:5432/postgres
+      LAB_TEST_DATABASE_URL: postgresql+psycopg://postgres:ci_only@localhost:5432/postgres
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pip install -r requirements.txt
+      - run: pnpm install --frozen-lockfile
+      - run: ruff check api migrations && ruff format --check api migrations
+      - run: alembic upgrade head && python -m api.seed_demo && pytest -q --cov=api
+      - run: pnpm contracts && git diff --exit-code -- packages/contracts
+      - run: pnpm lint && pnpm check && pnpm test && pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: |
+          uvicorn api.main:app --no-access-log &
+          pnpm start &
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://localhost:8000/ready
+          curl --retry 15 --retry-connrefused --retry-delay 1 --fail http://localhost:3000/
+          pnpm e2e
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 git /repo --redact

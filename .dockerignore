@@ -1,0 +1,13 @@
+*
+!api/
+!api/*.py
+!migrations/
+!migrations/**/*.py
+!packages/
+!packages/contracts/
+!packages/contracts/duel.json
+!alembic.ini
+!requirements.txt
+**/__pycache__
+**/test*.py
+**/conftest.py

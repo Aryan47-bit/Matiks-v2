@@ -1,0 +1,11 @@
+.venv
+.pgdata
+.env*
+*.db*
+*.log
+docs
+test-results
+.hypothesis
+.coverage
+api/
+migrations/
