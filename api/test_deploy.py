@@ -51,3 +51,17 @@ def test_unauthenticated_guest_creation_skips_empty_token_bucket():
         assert c.get("me").status_code == 200
     finally:
         limits.clear()
+
+
+def test_validate_runtime(monkeypatch):
+    monkeypatch.setattr(db, "production", True)
+    monkeypatch.setattr(db, "proxy", "short")
+    monkeypatch.setattr(db, "secret", "s" * 32)
+    monkeypatch.setattr(db, "url", "postgresql+psycopg://u:p@host/db")
+    try:
+        db.validate_runtime()
+        assert False, "expected RuntimeError"
+    except RuntimeError:
+        pass
+    monkeypatch.setattr(db, "proxy", "p" * 32)
+    db.validate_runtime()

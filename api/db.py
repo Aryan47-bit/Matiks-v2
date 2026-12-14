@@ -35,12 +35,18 @@ secret = env("LAB_SESSION_SECRET", "development")
 url = normalize_database_url(
     env("DATABASE_URL") or env("POSTGRES_URL") or "sqlite:///lab.db"
 )
-if production and (
-    min(len(proxy), len(secret)) < 32
-    or secret == proxy
-    or not url.startswith("postgresql+psycopg:")
-):
-    raise RuntimeError("Configure separate secrets and PostgreSQL")
+
+
+def validate_runtime() -> None:
+    """Verify production secrets and PostgreSQL configuration."""
+    if production and (
+        min(len(proxy), len(secret)) < 32
+        or secret == proxy
+        or not url.startswith("postgresql+psycopg:")
+    ):
+        raise RuntimeError("Configure separate secrets and PostgreSQL")
+
+
 pool = (
     {
         "pool_size": 2,
@@ -74,11 +80,13 @@ def ensure_schema(force: bool = False) -> None:
     global _schema_ready
     if _schema_ready:
         return
-    if not force and not (
-        url.startswith("postgresql+psycopg:")
-        and (hosted or env("AUTO_MIGRATE", "").lower() == "true")
-    ):
-        return
+    if not force:
+        validate_runtime()
+        if not (
+            url.startswith("postgresql+psycopg:")
+            and (hosted or env("AUTO_MIGRATE", "").lower() == "true")
+        ):
+            return
     with _schema_lock:
         if _schema_ready:
             return

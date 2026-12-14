@@ -22,7 +22,7 @@ from .contracts import (
     Report,
     Start,
 )
-from .db import engine, ensure_schema, proxy, secret
+from .db import engine, ensure_schema, proxy, secret, validate_runtime
 from .host import Duel, FixtureHost
 from .mathlab import SKILLS, Config
 from .schema1 import guests, now, players, uid
@@ -58,6 +58,10 @@ async def boundary(r: Request, call_next):
     start = time.monotonic()
     r.state.id = uid()
     if r.url.path.startswith("/v1"):
+        try:
+            validate_runtime()
+        except RuntimeError:
+            return error(r, 503, "Lab unavailable. Retry shortly.")
         if not secrets.compare_digest(r.headers.get("x-proxy", ""), proxy):
             return error(r, 403, "Private API")
         if len(await r.body()) > 32768:
@@ -102,6 +106,7 @@ def health():
 @app.get("/ready")
 def ready():
     try:
+        validate_runtime()
         ensure_schema()
         with engine.connect() as c:
             if c.scalar(text("select version_num from alembic_version")) == "lab1":
