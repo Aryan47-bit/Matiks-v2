@@ -7,7 +7,7 @@ The local production build has been exercised. Public deployment requires an own
 The root [vercel.json](../vercel.json) configures two Vercel Services in one project:
 
 - `web` (`framework: "nextjs"`, `root: "."`) serves the frontend and `/api/lab/[...path]` proxy, and receives `LAB_SERVICE_URL` via a private service binding to `backend`.
-- `backend` (`framework: "fastapi"`, `root: "."`, `entrypoint: "api/main.py"`) stays internal (no public rewrite), runs on Python 3.14 (`.python-version`) with `requirements.txt`, and disables FastAPI CDN static collection via `[tool.vercel.fastapi.static] cdn = false` in `pyproject.toml`.
+- `backend` (`framework: "fastapi"`, `root: "."`, `entrypoint: "api/main.py"`) stays internal (no public rewrite), runs on Python 3.14 (`.python-version`) with runtime dependencies declared in [pyproject.toml](../pyproject.toml) (matched with [requirements.txt](../requirements.txt)), and disables FastAPI CDN static collection via `[tool.vercel.fastapi.static] cdn = false`.
 
 1. Provision a managed PostgreSQL database (for example Neon or Vercel Postgres) with TLS enabled.
 2. Generate two distinct 48-byte URL-safe secrets by running `python -c "import secrets; print(secrets.token_urlsafe(48))"` twice in a private terminal. Do not commit them.

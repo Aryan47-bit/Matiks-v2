@@ -1,8 +1,35 @@
+[project]
+name = "matiks-lab-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic==1.20.1",
+  "fastapi==0.168.0",
+  "psycopg==3.3.10",
+  "psycopg-binary==3.3.10",
+  "pydantic==2.14.4",
+  "SQLAlchemy==2.1.10",
+  "tzdata==2026.6",
+  "uvicorn==0.56.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx==0.29.0",
+  "hypothesis==6.173.3",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.7",
+]
+
 [tool.ruff]
-target-version="py312"
+target-version = "py312"
+
 [tool.ruff.lint]
-select=["E4","E7","E9","F","I"]
+select = ["E4", "E7", "E9", "F", "I"]
+
 [tool.pytest.ini_options]
-testpaths=["api"]
+testpaths = ["api"]
+
 [tool.vercel.fastapi.static]
 cdn = false
